@@ -281,15 +281,23 @@ public class MainActivity extends Activity {
         topStatus.setGravity(Gravity.CENTER_VERTICAL);
 
         updateNotice = new TextView(this);
-        updateNotice.setTextColor(KonohaTheme.COLOR_ORANGE);
-        updateNotice.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        updateNotice.setTextColor(KonohaTheme.COLOR_PAPER);
+        updateNotice.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         updateNotice.setTypeface(KonohaTheme.getNunitoBold(this));
         updateNotice.setSingleLine(true);
         updateNotice.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        updateNotice.setMaxWidth(dp(130));
-        updateNotice.setPaddingRelative(0, 0, dp(12), 0);
+        updateNotice.setMaxWidth(dp(180));
+        updateNotice.setPadding(dp(10), dp(4), dp(10), dp(4));
+        android.graphics.drawable.GradientDrawable noticeBackground = new android.graphics.drawable.GradientDrawable();
+        noticeBackground.setColor(Color.parseColor("#F2102630"));
+        noticeBackground.setCornerRadius(dp(12));
+        noticeBackground.setStroke(dp(1), KonohaTheme.COLOR_ORANGE);
+        updateNotice.setBackground(noticeBackground);
         updateNotice.setVisibility(View.GONE);
-        topStatus.addView(updateNotice);
+        LinearLayout.LayoutParams noticeLayout = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        noticeLayout.setMarginEnd(dp(12));
+        topStatus.addView(updateNotice, noticeLayout);
 
         LinearLayout clockLayout = new LinearLayout(this);
         clockLayout.setOrientation(LinearLayout.VERTICAL);
@@ -336,7 +344,7 @@ public class MainActivity extends Activity {
     }
 
     private void showAvailableUpdate(String versionName) {
-        updateNotice.setText(versionName == null ? null : "Нова версія " + versionName);
+        updateNotice.setText(versionName == null ? null : getString(R.string.update_available_label, versionName));
         updateNotice.setVisibility(versionName == null ? View.GONE : View.VISIBLE);
     }
 
@@ -860,8 +868,9 @@ public class MainActivity extends Activity {
                         + "• 10 технік навігації та звуки дзюцу\n"
                         + "• Улюблені застосунки у власному порядку\n"
                         + "• Мінігра «Шлях шинобі» з Наруто та Гамабунтою\n"
+                        + "• Звукові ефекти мінігри створено через elevenlabs.io\n"
                         + "• Музика Naruto OST MUSASHI PROJECT\n\n"
-                        + "Нативний лаунчер — основний. Версія на Chromium залишається альтернативною.\n\n"
+                        + "Вихідний код попередньої версії на Chromium доступний в історії Git.\n\n"
                         + "Права на Naruto належать їхнім власникам. Фанатський лаунчер.")
                 .setPositiveButton("Зрозуміло", null)
                 .show();

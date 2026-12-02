@@ -80,7 +80,6 @@ public class TechniqueRenderer {
         public PointF currentPos = new PointF(0, 0);
         public PointF fromPos = new PointF(0, 0);
         public PointF toPos = new PointF(0, 0);
-        public float radius = 50f;
         public long startTime = 0;
         public long duration = 450; // мс
         public int direction = 1; // 1 вправо, -1 вліво
@@ -267,13 +266,24 @@ public class TechniqueRenderer {
 
     public void triggerGamabuntaJump(FrogState frogState, PointF from, PointF to, int direction, long now) {
         float r = 45f;
-        frogState.fromPos.set(from.x + r * 0.5f, from.y - r * 0.26f);
-        frogState.toPos.set(to.x + r * 0.5f, to.y - r * 0.26f);
-        frogState.radius = r;
+        startGamabuntaHop(frogState, from.x + r * 0.5f, from.y - r * 0.26f,
+                to.x + r * 0.5f, to.y - r * 0.26f, direction, now);
+    }
+
+    void hopGamabuntaTo(FrogState frogState, float cx, float cy, float r, long now) {
+        startGamabuntaHop(frogState, frogState.currentPos.x, frogState.currentPos.y,
+                cx + r * 0.5f, cy - r * 0.26f, 0, now);
+    }
+
+    private void startGamabuntaHop(FrogState frogState, float fromX, float fromY, float toX, float toY,
+                                  int direction, long now) {
+        frogState.fromPos.set(fromX, fromY);
+        frogState.toPos.set(toX, toY);
         frogState.startTime = now;
-        double dist = Math.hypot(to.x - from.x, to.y - from.y);
+        frogState.landTime = 0L;
+        double dist = Math.hypot(toX - fromX, toY - fromY);
         frogState.duration = (long) Math.min(700, Math.max(370, dist * 1.5));
-        frogState.direction = direction != 0 ? direction : (to.x >= from.x ? 1 : -1);
+        frogState.direction = direction != 0 ? direction : (toX >= fromX ? 1 : -1);
         frogState.isJumping = true;
     }
 
@@ -1246,9 +1256,9 @@ public class TechniqueRenderer {
             if (u >= 1.0) {
                 frogState.isJumping = false;
                 frogState.landTime = now;
-                frogState.currentPos.set(frogState.toPos);
             }
         }
+        frogState.currentPos.set(curX, curY);
 
         // 1. Тінь
         canvas.save();

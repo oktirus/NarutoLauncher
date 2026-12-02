@@ -141,25 +141,25 @@ public class CatalogData {
     }
 
     public static final List<AppDefinition> KNOWN_APPS = Arrays.asList(
-        new AppDefinition("preview.smarttube", "SmartTube", "smarttube", "Відео без поспіху"),
-        new AppDefinition("preview.lampa", "Lampa", "lampa", "Кіно на цей вечір"),
-        new AppDefinition("preview.uakino", "UAKino", "uakino", "Кіно українською"),
+        new AppDefinition("preview.smarttube", "SmartTube", "smarttube", "Відео без поспіху", "com.teamsmart.videomanager.tv", "com.liskovsoft.videomanager"),
+        new AppDefinition("preview.lampa", "Lampa", "lampa", "Кіно на цей вечір", "top.rootu.lampa", "top.rootintech.lampa"),
+        new AppDefinition("preview.uakino", "UAKino", "uakino", "Кіно українською", "ua.kino"),
         new AppDefinition("preview.netflix", "Netflix", "netflix", "Ще одна серія"),
-        new AppDefinition("preview.kodi", "Kodi", "kodi", "Медіатека"),
+        new AppDefinition("preview.kodi", "Kodi", "kodi", "Медіатека", "org.xbmc.kodi"),
         new AppDefinition("preview.spotify", "Spotify", "spotify", "Музика та подкасти"),
         new AppDefinition("preview.crunchyroll", "Crunchyroll", "crunchyroll", "Світ аніме"),
         new AppDefinition("preview.vlc", "VLC", "vlc", "Відеоплеєр"),
         new AppDefinition("preview.plex", "Plex", "plex", "Домашнє кіно"),
         new AppDefinition("preview.youtube", "YouTube", "youtube", "Відео та трансляції", "com.google.android.youtube.tv"),
         new AppDefinition("preview.tvbro", "TV Bro", "tvbro", "Браузер для телевізора", "com.phlox.tvwebbrowser", "browser"),
-        new AppDefinition("preview.kyivstar", "Київстар ТБ", "kyivstar", "Телебачення та кіно", "kyivstar", "київстар", "ua.kyivstar.tv"),
-        new AppDefinition("preview.megogo", "MEGOGO", "megogo", "Кіно, канали та спорт"),
+        new AppDefinition("preview.kyivstar", "Київстар ТБ", "kyivstar", "Телебачення та кіно", "kyivstar", "київстар", "ua.kyivstar.tv", "com.kyivstar.tv.androidtv"),
+        new AppDefinition("preview.megogo", "MEGOGO", "megogo", "Кіно, канали та спорт", "com.megogo.application", "megogo"),
         new AppDefinition("preview.sweettv", "SWEET.TV", "sweettv", "Канали та кіно українською", "sweet.tv", "sweet tv", "tv.sweet"),
         new AppDefinition("preview.primevideo", "Prime Video", "primevideo", "Фільми та серіали", "prime video", "com.amazon.amazonvideo.livingroom"),
         new AppDefinition("preview.disneyplus", "Disney+", "disneyplus", "Історії та анімація", "disney", "com.disney.disneyplus"),
-        new AppDefinition("preview.jellyfin", "Jellyfin", "jellyfin", "Особиста медіатека"),
+        new AppDefinition("preview.jellyfin", "Jellyfin", "jellyfin", "Особиста медіатека", "org.jellyfin.androidtv", "jellyfin"),
         new AppDefinition("preview.sendfiles", "Send Files to TV", "sendfiles", "Передавання файлів", "send files", "com.yablio.sendfilestotv"),
-        new AppDefinition("preview.xplore", "X-plore", "xplore", "Файловий менеджер", "x-plore", "com.lonelycatgames.xplore", "com.android.documentsui", "файли", "files", "documents", "document")
+        new AppDefinition("preview.xplore", "X-plore", "xplore", "Файловий менеджер", "x-plore", "com.lonelycatgames.xplore", "com.lonelycatgames.Xplore", "com.android.documentsui", "файли", "files", "documents", "document")
     );
 
     public static String matchKind(String pkg, String label) {

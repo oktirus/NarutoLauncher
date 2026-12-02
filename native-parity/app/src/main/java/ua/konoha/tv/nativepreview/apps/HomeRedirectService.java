@@ -28,7 +28,8 @@ public final class HomeRedirectService extends AccessibilityService {
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Runnable redirect = this::openKonoha;
-    private long ignoreUntil;
+    private long lastWindowEventAt;
+    private long lastRedirectAt = -DUPLICATE_WINDOW_MS;
 
     public static boolean isEnabled(Context context) {
         AccessibilityManager manager = context.getSystemService(AccessibilityManager.class);
@@ -55,12 +56,26 @@ public final class HomeRedirectService extends AccessibilityService {
     }
 
     @Override public void onAccessibilityEvent(AccessibilityEvent event) {
-        if (event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
-                || !TextUtils.equals(GOOGLE_TV, event.getPackageName())) return;
+        if (event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
+        boolean stockWindow = TextUtils.equals(GOOGLE_TV, event.getPackageName());
+        boolean konohaHome = TextUtils.equals(getPackageName(), event.getPackageName())
+                && TextUtils.equals(MainActivity.class.getName(), event.getClassName());
+        long eventTime = event.getEventTime();
+        if ((!stockWindow && !konohaHome) || eventTime < lastWindowEventAt) return;
+        lastWindowEventAt = eventTime;
+
+        if (konohaHome) {
+            if (eventTime >= lastRedirectAt) {
+                // Konoha is visible again, so the next stock Home visit is a new transition.
+                mainHandler.removeCallbacks(redirect);
+                lastRedirectAt = -DUPLICATE_WINDOW_MS;
+            }
+            return;
+        }
         // A stock overlay or profile screen may open just after the stock Home activity.
         mainHandler.removeCallbacks(redirect);
         if (TextUtils.equals(GOOGLE_HOME, event.getClassName())
-                && SystemClock.uptimeMillis() >= ignoreUntil) {
+                && SystemClock.uptimeMillis() - lastRedirectAt >= DUPLICATE_WINDOW_MS) {
             mainHandler.postDelayed(redirect, REDIRECT_DELAY_MS);
         }
     }
@@ -69,7 +84,7 @@ public final class HomeRedirectService extends AccessibilityService {
         String selectedHome = HomeScreenSetup.resolvedHomePackage(this);
         // TV can show the stock Home even after Android resolves HOME to Konoha.
         if (!GOOGLE_TV.equals(selectedHome) && !getPackageName().equals(selectedHome)) return;
-        ignoreUntil = SystemClock.uptimeMillis() + DUPLICATE_WINDOW_MS;
+        lastRedirectAt = SystemClock.uptimeMillis();
         try {
             // This is an ordinary app launch. Leave the system HOME task with Google TV.
             startActivity(new Intent(this, MainActivity.class)

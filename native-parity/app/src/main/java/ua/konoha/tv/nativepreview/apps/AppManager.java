@@ -144,7 +144,11 @@ public class AppManager {
         }
         if (pins == null) {
             pins = new ArrayList<>();
-            String[] preferredKinds = {"smarttube", "lampa", "uakino", "netflix", "kodi", "spotify"};
+            String[] preferredKinds = {
+                "uakino", "lampa", "kodi",
+                "smarttube", "youtube", "megogo", "sweettv", "kyivstar", "jellyfin",
+                "xplore", "netflix", "spotify", "crunchyroll", "vlc", "plex"
+            };
             for (String prefKind : preferredKinds) {
                 for (AppItem app : newAppsMap.values()) {
                     if (prefKind.equals(app.getKind()) && !pins.contains(app.getPackageName())) {
@@ -152,7 +156,6 @@ public class AppManager {
                         break;
                     }
                 }
-                if (pins.size() >= 6) break;
             }
             if (pins.size() < 6) {
                 for (AppItem app : newAppsMap.values()) {

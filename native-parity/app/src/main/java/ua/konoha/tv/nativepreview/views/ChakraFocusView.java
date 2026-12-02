@@ -43,8 +43,9 @@ public class ChakraFocusView extends View {
     private float targetCy = -1f;
     private float targetR = 0f;
     private float currentAlpha = 0f;
-    private float lastDockX = -1f;
-    private float lastDockY = -1f;
+    private View lastDrawnFrogTarget;
+    private float lastFrogTargetX;
+    private float lastFrogTargetY;
 
     private static class Trail {
         float ax, ay, bx, by;
@@ -92,6 +93,7 @@ public class ChakraFocusView extends View {
 
     public void pause() {
         isActivityPaused = true;
+        resetFrogTracking();
         removeCallbacks(animationRunnable);
     }
 
@@ -123,7 +125,9 @@ public class ChakraFocusView extends View {
     }
 
     public void setTechnique(String technique) {
-        this.currentTechnique = technique != null ? technique : CatalogData.DEFAULT_TECHNIQUE_ID;
+        String nextTechnique = technique != null ? technique : CatalogData.DEFAULT_TECHNIQUE_ID;
+        if (!nextTechnique.equals(currentTechnique)) resetFrogTracking();
+        currentTechnique = nextTechnique;
         setElevation("gamabunta".equals(this.currentTechnique) ? 20f : 5f);
         startAnimationLoop();
         invalidate();
@@ -134,6 +138,7 @@ public class ChakraFocusView extends View {
         if (!enabled) {
             activeTrails.clear();
             burstLife = 0f;
+            resetFrogTracking();
         }
         startAnimationLoop();
         invalidate();
@@ -190,23 +195,37 @@ public class ChakraFocusView extends View {
             targetCy = newTargetY;
             targetR = newTargetR;
 
-            if ("gamabunta".equals(currentTechnique) && renderer != null) {
-                float fromX = lastDockX > 0 ? lastDockX : newTargetX;
-                float fromY = lastDockY > 0 ? lastDockY : newTargetY;
-                float toX = newTargetX;
-                float toY = newTargetY;
-
-                if (isMotionEnabled && lastDockX > 0 && Math.abs(toX - fromX) > 10f) {
-                    long now = android.os.SystemClock.uptimeMillis() - animationStartTime;
-                    renderer.triggerGamabuntaJump(frogState, new PointF(fromX, fromY), new PointF(toX, toY), toX >= fromX ? 1 : -1, now);
-                }
-                lastDockX = toX;
-                lastDockY = toY;
-            }
         }
 
         startAnimationLoop();
         invalidate();
+    }
+
+    private void resetFrogTracking() {
+        lastDrawnFrogTarget = null;
+        frogState.isJumping = false;
+        frogState.landTime = 0L;
+    }
+
+    private void trackFrogTarget(long now) {
+        // Use the last rendered card. Focus callbacks can run with provisional dock bounds.
+        View previous = lastDrawnFrogTarget;
+        if (previous != targetView) {
+            float dx = Math.abs(targetCx - lastFrogTargetX);
+            float dy = Math.abs(targetCy - lastFrogTargetY);
+            boolean nearby = previous != null && previous.isAttachedToWindow()
+                    && previous.getParent() == targetView.getParent()
+                    && dx <= 1.5f * Math.max(previous.getWidth(), targetView.getWidth())
+                    && dy <= 1.5f * Math.max(previous.getHeight(), targetView.getHeight());
+            if (nearby && (dx > 10f || dy > 10f)) {
+                renderer.hopGamabuntaTo(frogState, targetCx, targetCy, targetR, now);
+            } else {
+                resetFrogTracking();
+            }
+        }
+        lastDrawnFrogTarget = targetView;
+        lastFrogTargetX = targetCx;
+        lastFrogTargetY = targetCy;
     }
 
     private View findEmblemView(View root) {
@@ -308,7 +327,10 @@ public class ChakraFocusView extends View {
             }
         }
 
-        if (hasVisibleTarget()) {
+        boolean visibleTarget = hasVisibleTarget();
+        boolean frogActive = "gamabunta".equals(currentTechnique);
+        boolean measuredTarget = false;
+        if (visibleTarget) {
             View emblem = findEmblemView(targetView);
             if (emblem.getWidth() > 0 && emblem.getHeight() > 0) {
                 emblem.getLocationInWindow(targetLocation);
@@ -319,26 +341,27 @@ public class ChakraFocusView extends View {
                 targetCy = top + emblem.getHeight() / 2f;
                 float baseR = Math.min(emblem.getWidth(), emblem.getHeight()) * 0.45f;
                 targetR = baseR * getTechniqueScale(currentTechnique);
+                measuredTarget = true;
             }
+        }
+        if (frogActive && isMotionEnabled && renderer != null) {
+            if (measuredTarget) trackFrogTarget(now);
+            else resetFrogTracking();
         }
 
         if (targetCx > 0 && targetCy > 0) {
-            if (currentCx < 0) {
+            if (currentCx < 0 || frogActive || !isMotionEnabled) {
                 currentCx = targetCx;
                 currentCy = targetCy;
                 currentR = targetR;
-            } else if (isMotionEnabled) {
+            } else {
                 // Smooth glide tracking
                 currentCx += (targetCx - currentCx) * 0.35f;
                 currentCy += (targetCy - currentCy) * 0.35f;
                 currentR += (targetR - currentR) * 0.35f;
-            } else {
-                currentCx = targetCx;
-                currentCy = targetCy;
-                currentR = targetR;
             }
 
-            float targetAlphaVal = hasVisibleTarget() ? 1.0f : 0.0f;
+            float targetAlphaVal = visibleTarget ? 1.0f : 0.0f;
             if (isMotionEnabled) currentAlpha += (targetAlphaVal - currentAlpha) * 0.25f;
             else currentAlpha = targetAlphaVal;
 

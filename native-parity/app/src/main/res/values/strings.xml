@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="update_available_label">Нова версія %1$s</string>
     <string name="home_redirect_title">Коноха після Home</string>
     <string name="home_redirect_description">Відкриває Коноху, щойно з’являється домашній екран Google TV.</string>
     <string name="home_redirect_setup">У «Спеціальних можливостях» увімкни службу «Коноха після Home». Вона реагує лише на появу домашнього екрана Google TV. У цьому ж меню її можна вимкнути.</string>

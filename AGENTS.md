@@ -3,8 +3,9 @@
 ## Проєкт і спілкування
 
 - Спілкуйся українською, звертання — «user». Команди/API/помилки лишай у точному написанні.
-- Це самостійний Android TV launcher. Основний продукт — `native-parity/` (Android Views + Custom Canvas, Java 17). `android/` + `prototype/` — альтернативна Chromium/WebView версія; `native/` — історичний native preview, не візуальний еталон.
+- Це самостійний Android TV launcher. Основний продукт — `native-parity/` (Android Views + Custom Canvas, Java 17). Попередня Chromium/WebView версія доступна в історії Git. `native/` — історичний native preview, не візуальний еталон.
 - Почни з README.md, Memory/MEMORY.md та KnowledgeBase/README.md. Перевір найближчі інструкції та `git status` до змін. Збережи unrelated user changes.
+- У локальній майстерні читай `../AGENTS.md`; універсальні скіли — `../Skills/`, знання — `../KnowledgeBase/`, загальні уроки — `../Memory/`. У клоні поза майстернею ці батьківські теки можуть бути відсутні: тоді використовуй автономні проєктні копії `Skills/`. Не видаляй їх без рішення про portable handoff.
 - Погоджені artwork і runtime визначають вигляд. Не замінюй їх generic UI або спрощеним набором ефектів. Для тематичних робіт: Skills/themed-tv-launcher; для anime art: Skills/anime-tv-cel-art; для порту Canvas: Skills/canvas-technique-porting. Їхні старі історичні команди/лічильники звіряй з актуальним кодом і цими правилами.
 
 ## Повноваження

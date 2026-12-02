@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ResolveInfo;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.accessibility.AccessibilityEvent;
 
 import org.junit.After;
@@ -57,6 +58,28 @@ public class HomeRedirectServiceTest {
         assertNull(Shadows.shadowOf(service).getNextStartedActivity());
     }
 
+    @Test public void repeatedHomeAfterKonohaIsVisibleRedirectsDuringTheDuplicateWindow() {
+        window(STOCK, STOCK_HOME);
+        idle();
+        assertNotNull(Shadows.shadowOf(service).getNextStartedActivity());
+        window(service.getPackageName(), MainActivity.class.getName());
+        idle();
+        window(STOCK, STOCK_HOME);
+        idle();
+        assertNotNull("A new foreground transition must redirect even if it occurs within one second",
+                Shadows.shadowOf(service).getNextStartedActivity());
+    }
+
+    @Test public void alreadyComingBackToKonohaCancelsThePendingRedirect() {
+        long stockAppearedAt = SystemClock.uptimeMillis();
+        window(STOCK, STOCK_HOME);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1));
+        window(service.getPackageName(), MainActivity.class.getName());
+        window(STOCK, STOCK_HOME, stockAppearedAt);
+        idle();
+        assertNull(Shadows.shadowOf(service).getNextStartedActivity());
+    }
+
     @Test public void unrelatedWindowsAndStockProfileChooserDoNotRedirect() {
         window("another.app", STOCK_HOME);
         window(STOCK, STOCK + ".dashboard.DashboardActivity");
@@ -99,9 +122,14 @@ public class HomeRedirectServiceTest {
     }
 
     private void window(String packageName, String className) {
+        window(packageName, className, SystemClock.uptimeMillis());
+    }
+
+    private void window(String packageName, String className, long eventTime) {
         AccessibilityEvent event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED);
         event.setPackageName(packageName);
         event.setClassName(className);
+        event.setEventTime(eventTime);
         service.onAccessibilityEvent(event);
     }
 

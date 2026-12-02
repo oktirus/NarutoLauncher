@@ -26,6 +26,7 @@ import org.robolectric.shadows.ShadowChoreographer;
 import org.robolectric.shadows.ShadowSystemClock;
 import ua.konoha.tv.nativepreview.apps.AppManager;
 import ua.konoha.tv.nativepreview.audio.AudioController;
+import ua.konoha.tv.nativepreview.game.RunnerCue;
 import ua.konoha.tv.nativepreview.game.RunnerPhysics;
 import ua.konoha.tv.nativepreview.model.AppItem;
 import ua.konoha.tv.nativepreview.panels.LibraryPanel;
@@ -145,6 +146,48 @@ public class LauncherRegressionTest {
         assertNull("Home leaves the game", field(activity, "activePanel"));
     }
 
+    @Test public void runnerPlaysEachGameplayCueOnceAndStopsOnExit() throws Exception {
+        MainActivity activity = start();
+        ((AudioController) field(activity, "audioController")).release();
+        RecordingAudio audio = new RecordingAudio(activity, field(activity, "prefs"));
+        org.robolectric.util.ReflectionHelpers.setField(activity, "audioController", audio);
+        call(activity, "openGame");
+        layout(activity);
+        assertEquals(1, audio.runnerPreparations);
+        assertTrue(audio.runnerSounds.isEmpty());
+
+        RunnerGameView game = field(activity, "runnerGameView");
+        assertTrue(game.isShown());
+        assertEquals(View.VISIBLE, game.getWindowVisibility());
+        RunnerPhysics runner = field(game, "runner");
+        Runnable tick = field(game, "tickRunnable");
+        game.jump();
+        game.jump();
+        game.jump();
+        assertEquals(List.of(RunnerCue.START, RunnerCue.JUMP), audio.runnerSounds);
+
+        runner.y = 0.1;
+        runner.vy = 500;
+        ShadowSystemClock.advanceBy(Duration.ofMillis(16));
+        tick.run();
+        assertEquals(0.0, runner.y, 0.0);
+
+        game.crouch();
+        game.crouch();
+        runner.obstacles.add(new RunnerPhysics.Obstacle(1, "log", 112, 390, 64, 48));
+        ShadowSystemClock.advanceBy(Duration.ofMillis(16));
+        tick.run();
+        runner.obstacles.add(new RunnerPhysics.Obstacle(2, "stake", 185, 366, 40, 74));
+        ShadowSystemClock.advanceBy(Duration.ofMillis(16));
+        tick.run();
+        tick.run();
+        assertEquals(List.of(RunnerCue.START, RunnerCue.JUMP, RunnerCue.LAND,
+                RunnerCue.SLIDE, RunnerCue.CLEAR, RunnerCue.HIT), audio.runnerSounds);
+        int stops = audio.runnerStops;
+        activity.closeActivePanel();
+        assertTrue(audio.runnerStops > stops);
+    }
+
     @Test public void firstOpenFocusesFirstAppWithoutDelayedInput() throws Exception {
         ShadowChoreographer.setPaused(true);
         controller = Robolectric.buildActivity(MainActivity.class).create().start();
@@ -158,6 +201,34 @@ public class LauncherRegressionTest {
         assertSame(dock.getFirstCard(), focused(activity));
         assertSame("Aura is ready without a D-pad press", dock.getFirstCard(),
                 field(field(activity, "chakraFocusView"), "targetView"));
+    }
+
+    @Test public void homeEntryAndDockRebuildStayQuietUntilRemoteMovesFocus() throws Exception {
+        ShadowChoreographer.setPaused(true);
+        controller = Robolectric.buildActivity(MainActivity.class).create().start();
+        MainActivity activity = controller.get();
+        ((AudioController) field(activity, "audioController")).release();
+        RecordingAudio audio = new RecordingAudio(activity, field(activity, "prefs"));
+        org.robolectric.util.ReflectionHelpers.setField(activity, "audioController", audio);
+        controller.resume().visible();
+        drain((ExecutorService) field(field(activity, "appManager"), "executor"));
+        layout(activity);
+
+        DockView dock = field(activity, "dockView");
+        assertSame(dock.getFirstCard(), focused(activity));
+        assertEquals("Automatic initial focus must be quiet", 0, audio.focusSounds);
+        View next = ((ViewGroup) dock.getFirstCard().getParent()).getChildAt(1);
+        assertTrue(activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT)));
+        assertSame(next, focused(activity));
+        assertEquals(1, audio.focusSounds);
+
+        controller.newIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
+        dock.render();
+        layout(activity);
+        assertSame(dock.getFirstCard(), focused(activity));
+        assertEquals("Restoring or rebuilding Home must be quiet", 1, audio.focusSounds);
+        activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT));
+        assertEquals("A key press at the edge does not move focus", 1, audio.focusSounds);
     }
 
     @Test public void homeIntentFocusesFirstAppInsteadOfRememberedCard() throws Exception {
@@ -256,6 +327,46 @@ public class LauncherRegressionTest {
             assertEquals((Float) field(aura, "targetCy"), (Float) field(aura, "currentCy"), 0.01f);
             assertTrue((Float) field(aura, "currentR") > 0f);
         } finally { root.removeView(aura); root.removeView(card); bitmap.recycle(); }
+    }
+
+    @Test public void frogStartsFirstHopAtTheCardPositionAfterRelayout() throws Exception {
+        MainActivity activity = start();
+        android.widget.FrameLayout root = field(activity, "rootLayout");
+        android.widget.FrameLayout row = new android.widget.FrameLayout(activity);
+        View first = new View(activity);
+        View next = new View(activity);
+        android.widget.FrameLayout.LayoutParams firstParams = new android.widget.FrameLayout.LayoutParams(100, 100);
+        firstParams.leftMargin = 450;
+        row.addView(first, firstParams);
+        android.widget.FrameLayout.LayoutParams nextParams = new android.widget.FrameLayout.LayoutParams(100, 100);
+        nextParams.leftMargin = 180;
+        row.addView(next, nextParams);
+        ChakraFocusView aura = new ChakraFocusView(activity, field(activity, "techniqueRenderer"));
+        root.addView(row, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        root.addView(aura, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        layout(activity);
+        aura.setTargetView(first);
+        firstParams.leftMargin = 60;
+        first.setLayoutParams(firstParams);
+        layout(activity);
+        Bitmap frame = Bitmap.createBitmap(aura.getWidth(), aura.getHeight(), Bitmap.Config.ARGB_8888);
+        try {
+            Canvas canvas = new Canvas(frame);
+            aura.draw(canvas);
+            aura.setTargetView(null);
+            aura.setTargetView(next);
+            ShadowSystemClock.advanceBy(Duration.ofMillis(16));
+            aura.draw(canvas);
+
+            TechniqueRenderer.FrogState frog = field(aura, "frogState");
+            assertTrue("Moving to the next card starts a hop", frog.isJumping);
+            assertEquals("The hop starts at the visible perch after layout", 132.5f, frog.fromPos.x, 1f);
+            assertEquals("The hop ends at the second card", 252.5f, frog.toPos.x, 1f);
+        } finally {
+            root.removeView(aura);
+            root.removeView(row);
+            frame.recycle();
+        }
     }
 
     @Test public void aboutCreditsOktirusAndNativeAsPrimary() throws Exception {
@@ -594,12 +705,18 @@ public class LauncherRegressionTest {
         int focusSounds;
         int uiSounds;
         long remainingMusicMillis = -1L;
+        int runnerPreparations;
+        int runnerStops;
+        final List<RunnerCue> runnerSounds = new ArrayList<>();
         String previewTechnique;
         RecordingAudio(Context context, PreferencesManager prefs) { super(context, prefs); }
         @Override public synchronized void updateMusic() { musicUpdates++; }
         @Override public synchronized void playUiSound() { uiSounds++; }
         @Override public synchronized void playFocusSound() { focusSounds++; }
         @Override public synchronized long millisecondsUntilNextTrack() { return remainingMusicMillis; }
+        @Override public synchronized void prepareRunnerSounds() { runnerPreparations++; }
+        @Override public synchronized void playRunnerSound(RunnerCue cue) { runnerSounds.add(cue); }
+        @Override public synchronized void stopRunnerSounds() { runnerStops++; }
         public synchronized boolean playTechniquePreview(String id) { previewTechnique = id; return true; }
     }
 

@@ -28,6 +28,39 @@ import static org.junit.Assert.*;
 public class NativeUiRenderTest {
     @Test
     @Config(qualifiers = "w963dp-h541dp-land-mdpi")
+    public void renderUpdateNoticeOnCompactTv() throws Exception {
+        renderUpdateNotice(963, 541);
+    }
+
+    @Test
+    @Config(qualifiers = "w1920dp-h1080dp-land-mdpi")
+    public void renderUpdateNoticeOnWideTv() throws Exception {
+        renderUpdateNotice(1920, 1080);
+    }
+
+    private void renderUpdateNotice(int width, int height) throws Exception {
+        org.robolectric.shadows.ShadowChoreographer.setPaused(true);
+        var app = RuntimeEnvironment.getApplication();
+        app.getSharedPreferences("launcher_updates", android.content.Context.MODE_PRIVATE).edit()
+                .putLong("available_code", 999).putString("available_name", "1.10.12").apply();
+        ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup().visible();
+        try {
+            MainActivity activity = controller.get();
+            flush(activity, "appManager", "executor");
+            flush(activity, "backgroundView", "bgExecutor");
+            capture(activity, "update-available-home-" + width, width, height);
+            android.widget.TextView notice = NativeLifecycleTest.field(activity, "updateNotice");
+            View settings = NativeLifecycleTest.field(activity, "settingsBtn");
+            assertEquals(View.VISIBLE, notice.getVisibility());
+            assertEquals("Нова версія 1.10.12", notice.getText().toString());
+            assertEquals(0, notice.getLayout().getEllipsisCount(0));
+            assertTrue(notice.getRight() < settings.getLeft());
+            assertFalse(notice.isFocusable());
+        } finally { controller.pause().stop().destroy(); }
+    }
+
+    @Test
+    @Config(qualifiers = "w963dp-h541dp-land-mdpi")
     public void renderPrimaryLauncherDefaultsAndAbout() throws Exception {
         org.robolectric.shadows.ShadowChoreographer.setPaused(true);
         PreferencesManager prefs = new PreferencesManager(RuntimeEnvironment.getApplication());
