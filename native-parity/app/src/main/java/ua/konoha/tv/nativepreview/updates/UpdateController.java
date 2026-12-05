@@ -204,7 +204,7 @@ public final class UpdateController {
                         Uri.parse("package:" + activity.getPackageName())));
             } catch (ActivityNotFoundException | SecurityException error) {
                 waitingForPermission = false;
-                message("Потрібен дозвіл", "Дозвольте встановлення оновлень із Конохи в системних налаштуваннях телевізора.");
+                message("Потрібен дозвіл", "Дозволь встановлення оновлень із Конохи в системних налаштуваннях телевізора.");
             }
             return;
         }
@@ -250,7 +250,7 @@ public final class UpdateController {
             String detail = error.getMessage();
             if (!silent) message("Оновлення не виконано", error instanceof java.io.IOException
                     && detail != null && !detail.contains("http") ? detail
-                    : "Не вдалося перевірити або встановити оновлення. Спробуйте пізніше.");
+                    : "Не вдалося перевірити або встановити оновлення. Спробуй пізніше.");
             android.util.Log.w("KonohaUpdate", "Update request failed: " + error.getClass().getSimpleName());
         });
     }

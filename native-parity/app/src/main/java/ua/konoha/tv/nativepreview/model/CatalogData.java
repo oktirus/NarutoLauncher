@@ -37,7 +37,7 @@ public class CatalogData {
         new Scene("sasuke", "Саске", "Дорога крізь тишу", "Осінній перевал", "#b3b5e4",
             true, "Власний<br><em>шлях.</em>", "Відстань залишає місце для роздумів.<br>Серед багатьох доріг існує й дорога додому.",
             "scenes/scene-sasuke.jpg", "scenes/thumb-sasuke.webp", "leaf", new int[]{parseColor("#b87860"), parseColor("#be967b")}),
-        new Scene("gaara", "Гаара", "Відповідальність за Суну", "Кабінет Казекаге", "#e9bc83",
+        new Scene("gaara", "Ґаара", "Відповідальність за Суну", "Кабінет Казекаге", "#e9bc83",
             true, "П’ятий<br><em>Казекаге.</em>", "Сила знаходить сенс у турботі.<br>Пісок оберігає село, що стало домом.",
             "scenes/scene-gaara.jpg", "scenes/thumb-gaara.webp", "dust", new int[]{parseColor("#e9bc83"), parseColor("#bfa27a")}),
         new Scene("hinata", "Хіната", "Тиха рішучість", "Вечір біля тренувального паркану", "#c1a5d6",
@@ -49,7 +49,7 @@ public class CatalogData {
         new Scene("rocklee", "Рок Лі", "Ще один стрибок", "Ранкове тренування зі скакалкою", "#b8d68b",
             true, "Сила<br><em>зусиль.</em>", "Ритм, витривалість і щоденна праця.",
             "scenes/scene-rocklee.jpg", "scenes/thumb-rocklee.webp", "dust", new int[]{parseColor("#d4b68b"), parseColor("#b6c78d")}),
-        new Scene("neji", "Неджи", "За межами визначеної долі", "Сніг і вільні птахи", "#cbdce6",
+        new Scene("neji", "Неджі", "За межами визначеної долі", "Сніг і вільні птахи", "#cbdce6",
             true, "Вільний<br><em>обирати.</em>", "Клітка більше не визначає шлях.<br>Попереду — небо й право обирати.",
             "scenes/scene-neji.jpg", "scenes/thumb-neji.webp", "snow", new int[]{parseColor("#eef6fa"), parseColor("#bfdae4")}),
         new Scene("choji", "Чоджі", "Сила, якою діляться", "Тепло спільного вечора", "#edb38b",
@@ -81,11 +81,11 @@ public class CatalogData {
         QUOTES.put("kakashi", new Quote("kakashi", "Какаші Хатаке", "Ті, хто кидає товаришів, гірші за покидьків."));
         QUOTES.put("sakura", new Quote("sakura", "Сакура Харуно", "Тепер моя черга вийти вперед."));
         QUOTES.put("sasuke", new Quote("sasuke", "Саске Учіха", "Це не мрія. Я втілю це в реальність."));
-        QUOTES.put("gaara", new Quote("gaara", "Гаара", "Я хочу захистити цього друга і цей світ!"));
+        QUOTES.put("gaara", new Quote("gaara", "Ґаара", "Я хочу захистити цього друга і цей світ!"));
         QUOTES.put("hinata", new Quote("hinata", "Хіната Хюґа", "Я ніколи не відступаю від свого слова. Такий і мій шлях ніндзя!"));
         QUOTES.put("shikamaru", new Quote("shikamaru", "Шикамару Нара", "Іноді краще просто дивитися на хмари."));
         QUOTES.put("rocklee", new Quote("rocklee", "Рок Лі", "Старанна праця перемагає природний талант!"));
-        QUOTES.put("neji", new Quote("neji", "Неджи Хюґа", "Небо вільне, і птах обирає, куди йому летіти."));
+        QUOTES.put("neji", new Quote("neji", "Неджі Хюґа", "Небо вільне, і птах обирає, куди йому летіти."));
         QUOTES.put("choji", new Quote("choji", "Чоджі Акімічі", "Я не просто люблю поїсти. Я захищаю своїх друзів!"));
         QUOTES.put("jiraiya", new Quote("jiraiya", "Джирая", "Справжній шинобі — це той, хто ніколи не здається."));
         QUOTES.put("itachi", new Quote("itachi", "Ітачі Учіха", "Що б ти не робив далі, знай: я завжди любитиму тебе."));
@@ -103,8 +103,8 @@ public class CatalogData {
         new Technique("chidori", "Чідорі", "Саске / Какаші", parseColor("#b8dfff"), "chidori", "Рвані розгалуження блискавки навколо іконки."),
         new Technique("sharingan", "Шарінґан", "Клан Учіха", parseColor("#ff6265"), "sharingan", "Три томое на червоній райдужці."),
         new Technique("kurama", "Чакра Курами", "Наруто", parseColor("#ff9a46"), "kurama", "Дев’ять живих хвостів і теплий покрив чакри."),
-        new Technique("summoning", "Виклик жаби", "Джирая / Наруто", parseColor("#d7c08b"), "summoning", "Печатка призову, дим і маленька жаба."),
-        new Technique("hiraishin", "Хірайшин", "Мінато · Четвертий хокаге", parseColor("#ffe59b"), "hiraishin", "Трипроменевий кунай і золотий слід телепорту."),
+        new Technique("summoning", "Виклик жаби", "Джирая / Наруто", parseColor("#d7c08b"), "summoning", "Печатка виклику, дим і маленька жаба."),
+        new Technique("hiraishin", "Хірайшин", "Мінато · Четвертий Хокаге", parseColor("#ffe59b"), "hiraishin", "Трипроменевий кунай і золотий слід телепорту."),
         new Technique("fireball", "Вогняна куля", "Саске", parseColor("#ffb65c"), "fireball", "Вогняна корона з язиками полум’я."),
         new Technique("amaterasu", "Аматерасу", "Ітачі / Саске", parseColor("#c3a0ed"), "amaterasu", "Чорне полум’я з холодним фіолетовим краєм.")
     );

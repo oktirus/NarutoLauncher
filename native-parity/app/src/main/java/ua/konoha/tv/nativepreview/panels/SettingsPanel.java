@@ -65,6 +65,7 @@ public class SettingsPanel extends FrameLayout {
     private KonohaSeekBar fxVolumeBar;
     private TextView fxVolumeText;
     private KonohaSeekBar musicVolumeBar;
+    private Button techniquePreviewButton;
     private TextView musicVolumeText;
 
     private OnSettingsActionListener listener;
@@ -151,6 +152,7 @@ public class SettingsPanel extends FrameLayout {
             if (fxVolumeText != null) fxVolumeText.setText(val + "%");
         });
         fxVolumeText = fxVolRow.findViewById(android.R.id.text2);
+        fxVolumeBar = fxVolRow.findViewById(android.R.id.progress);
         audio.addView(fxVolRow);
 
         musicSwitch = new KonohaSwitch(context);
@@ -181,6 +183,7 @@ public class SettingsPanel extends FrameLayout {
             audioController.updateMusic();
         });
         musicVolumeText = musicVolRow.findViewById(android.R.id.text2);
+        musicVolumeBar = musicVolRow.findViewById(android.R.id.progress);
         audio.addView(musicVolRow);
 
         audio.addView(createActionButton("Прослухати звук виділення", v -> {
@@ -188,10 +191,11 @@ public class SettingsPanel extends FrameLayout {
             audioController.stopTechniquePreview();
             audioController.playFocusSound();
         }));
-        audio.addView(createActionButton("Використати: " + getTechniqueName(prefs.getTechnique()), v -> {
+        techniquePreviewButton = createActionButton(techniquePreviewLabel(getTechniqueName(prefs.getTechnique())), v -> {
             audioSwitch.setChecked(true);
             audioController.playTechniquePreview(prefs.getTechnique());
-        }));
+        });
+        audio.addView(techniquePreviewButton);
 
         View homeRow = createNavigationLink("Основний лаунчер", "Зробити основним", v -> {
             if (listener != null) listener.onHomeScreenRequested();
@@ -400,6 +404,7 @@ public class SettingsPanel extends FrameLayout {
         volumeControl.setGravity(Gravity.CENTER_VERTICAL);
 
         KonohaSeekBar sb = new KonohaSeekBar(getContext());
+        sb.setId(android.R.id.progress);
         sb.setMax(100);
         sb.setProgress(initial);
         sb.setOnProgressChangeListener(changeListener);
@@ -735,13 +740,22 @@ public class SettingsPanel extends FrameLayout {
         if (fxVolumeText != null) {
             fxVolumeText.setText(((int) (prefs.getVolume() * 100)) + "%");
         }
+        if (musicVolumeBar != null) {
+            musicVolumeBar.setProgress((int) (prefs.getMusicVolume() * 100));
+        }
         if (musicVolumeText != null) {
             musicVolumeText.setText(((int) (prefs.getMusicVolume() * 100)) + "%");
         }
+        updateTechnique(getTechniqueName(prefs.getTechnique()));
     }
 
     public void updateTechnique(String name) {
         if (techniqueValueText != null) techniqueValueText.setText(name);
+        if (techniquePreviewButton != null) techniquePreviewButton.setText(techniquePreviewLabel(name));
+    }
+
+    private static String techniquePreviewLabel(String techniqueName) {
+        return "Прослухати техніку: " + techniqueName;
     }
 
     public void setHomeScreenActive(boolean active) {

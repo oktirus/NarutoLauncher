@@ -3,7 +3,7 @@
 ## Проєкт і спілкування
 
 - Спілкуйся українською, звертання — за глобальними інструкціями користувача. Команди/API/помилки лишай у точному написанні.
-- Це самостійний Android TV launcher. Основний продукт — `native-parity/` (Android Views + Custom Canvas, Java 17). Попередня Chromium/WebView версія доступна в історії Git. `native/` — історичний native preview, не візуальний еталон.
+- Це самостійний Android TV launcher. Основний продукт — `native-parity/` (Android Views + Custom Canvas, Java 17). Попередня Chromium/WebView версія доступна в історії Git. Історичний native preview `native/`, ресурси вебпрототипу `assets/` та старі скрипти `tools/` зберігаються лише локально й не є еталоном.
 - Почни з README.md, Memory/MEMORY.md та KnowledgeBase/README.md. Перевір найближчі інструкції та `git status` до змін. Збережи unrelated user changes.
 - У локальній майстерні читай `../AGENTS.md`; універсальні скіли — `../Skills/`, знання — `../KnowledgeBase/`, загальні уроки — `../Memory/`. У клоні поза майстернею ці батьківські теки можуть бути відсутні: тоді використовуй автономні проєктні копії `Skills/`. Не видаляй їх без рішення про portable handoff.
 - Погоджені artwork і runtime визначають вигляд. Не замінюй їх generic UI або спрощеним набором ефектів. Для тематичних робіт: Skills/themed-tv-launcher; для anime art: Skills/anime-tv-cel-art; для порту Canvas: Skills/canvas-technique-porting. Їхні старі історичні команди/лічильники звіряй з актуальним кодом і цими правилами.
@@ -41,6 +41,6 @@
 
 ## Структура й артефакти
 
-`History/` — датовані записи; `Memory/` — актуальний стан/уроки й історичний експорт; `KnowledgeBase/` — архітектура; `Skills/` — канонічні спеціалізовані скіли; `.agents/skills/` — project discovery; `migration/` — локальний журнал перенесення, не публікується.
+`History/` — датовані записи (лише локально); `Memory/` — уроки, публічна частина без журналів пристроїв; `KnowledgeBase/` — архітектура; `Skills/` — канонічні спеціалізовані скіли; `.agents/skills/` — project discovery; `migration/` — локальний журнал перенесення, не публікується.
 
-Архіви `handoff/`, `revisions/`, локальні `verification/`, APK snapshots та rollback backups зберігаються локально. До Git включай код, потрібні runtime assets, корисні текстові review/knowledge docs; до GitHub Releases — перевірений APK та update.json. Приватний signing key залишається поза репозиторієм. Не змінюй центральну пам'ять Codex напряму: лише дозволена користувачем extension note.
+Архіви `handoff/`, `revisions/`, `reviews/`, `design/`, `research/`, локальні `verification/`, APK snapshots та rollback backups зберігаються локально. До Git включай код, потрібні runtime assets, корисні текстові review/knowledge docs; до GitHub Releases — перевірений APK та update.json. Приватний signing key залишається поза репозиторієм. Не змінюй центральну пам'ять Codex напряму: лише дозволена користувачем extension note.

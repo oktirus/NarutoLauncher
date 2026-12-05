@@ -32,7 +32,7 @@ public final class UpdateInstaller {
         catch (PackageManager.NameNotFoundException error) { throw new IOException("Не вдалося перевірити встановлену версію.", error); }
         if (archive == null || !context.getPackageName().equals(archive.packageName)
                 || versionCode(archive) != update.versionCode || versionCode(archive) <= versionCode(installed)) {
-            throw new IOException("APK має інший застосунок або невідповідну версію.");
+            throw new IOException("APK належить іншому застосунку або має невідповідну версію.");
         }
         Set<String> actual = signingCertificates(archive);
         if (actual.isEmpty() || !actual.equals(signingCertificates(installed))) {

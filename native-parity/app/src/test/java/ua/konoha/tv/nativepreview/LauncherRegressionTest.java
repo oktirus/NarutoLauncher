@@ -524,11 +524,33 @@ public class LauncherRegressionTest {
         try {
             SettingsPanel panel = new SettingsPanel(activity, prefs, audio);
             openAudioSettings(panel);
-            findText(panel, "Використати:").performClick();
+            findText(panel, "Прослухати техніку:").performClick();
             assertTrue("Explicit preview enables audio like Chromium", prefs.isAudioEnabled());
             assertEquals("chidori", audio.previewTechnique);
             KonohaSwitch toggle = field(panel, "audioSwitch");
             assertTrue(toggle.isChecked());
+        } finally { audio.release(); }
+    }
+
+    @Test public void settingsRefreshShowsCurrentTechniqueAndVolumes() throws Exception {
+        MainActivity activity = start();
+        PreferencesManager prefs = field(activity, "prefs");
+        prefs.setTechnique("chidori");
+        prefs.setVolume(0.4f);
+        prefs.setMusicVolume(0.3f);
+        RecordingAudio audio = new RecordingAudio(activity, prefs);
+        try {
+            SettingsPanel panel = new SettingsPanel(activity, prefs, audio);
+            prefs.setTechnique("rasengan");
+            prefs.setVolume(0.8f);
+            prefs.setMusicVolume(0.6f);
+            panel.updateState();
+            openAudioSettings(panel);
+            assertEquals("Прослухати техніку: Расенґан", ((TextView) findText(panel, "Прослухати техніку:")).getText().toString());
+            KonohaSeekBar fx = field(panel, "fxVolumeBar");
+            KonohaSeekBar music = field(panel, "musicVolumeBar");
+            assertEquals(80, fx.getProgress());
+            assertEquals(60, music.getProgress());
         } finally { audio.release(); }
     }
 
@@ -559,7 +581,7 @@ public class LauncherRegressionTest {
         LinearLayout rows = field(panel, "content");
         int count = rows.getChildCount();
         assertSame(findText(panel, "Прослухати звук виділення"), rows.getChildAt(count - 2));
-        assertSame(findText(panel, "Використати:"), rows.getChildAt(count - 1));
+        assertSame(findText(panel, "Прослухати техніку:"), rows.getChildAt(count - 1));
     }
 
     @Test public void libraryFocusTargetsAnAuraAroundTheCard() throws Exception {

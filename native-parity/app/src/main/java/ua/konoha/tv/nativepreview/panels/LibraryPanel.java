@@ -339,7 +339,7 @@ public class LibraryPanel extends FrameLayout {
             filtered.add(app);
         }
 
-        countView.setText(filtered.size() + " застосунків");
+        countView.setText("Застосунків: " + filtered.size());
 
         int availableWidth = getWidth() > 0 ? getWidth() : getResources().getDisplayMetrics().widthPixels;
         int sheetWidth = Math.min(KonohaTheme.dp(getContext(), 1050), (int) (availableWidth * 0.95f));

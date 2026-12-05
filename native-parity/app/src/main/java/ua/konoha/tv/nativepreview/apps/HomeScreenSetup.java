@@ -217,7 +217,7 @@ public final class HomeScreenSetup {
             }
         }
         Toast.makeText(activity, "Не вдалося відкрити вибір домашнього екрана. "
-                + "Перевірте його в системних налаштуваннях телевізора.", Toast.LENGTH_LONG).show();
+                + "Перевір його в системних налаштуваннях телевізора.", Toast.LENGTH_LONG).show();
     }
 
     public boolean onActivityResult(int requestCode) {
@@ -263,14 +263,14 @@ public final class HomeScreenSetup {
         if (HomeRedirectService.canConfigure(activity)) {
             dialog.setMessage(R.string.home_redirect_offer)
                     .setPositiveButton(R.string.home_redirect_title, (d, which) -> showRedirectSettings())
-                    .setNeutralButton("Налаштування HOME", (d, which) -> openSystemSettings());
+                    .setNeutralButton("Налаштування Home", (d, which) -> openSystemSettings());
         } else {
-            dialog.setMessage("Android поки не відкриває Коноху Native як домашній екран. "
+            dialog.setMessage("Android поки не відкриває Коноху як домашній екран. "
                             + "У налаштуваннях домашнього екрана обери «Naruto · Коноха · Native». "
                             + "Стара «Naruto · Коноха» — інший застосунок. "
                             + "Після вибору перевір кнопку Home. Якщо вибір не зберігається, "
                             + "потрібно перевірити обмеження конкретної прошивки телевізора.")
-                    .setPositiveButton("Налаштування HOME", (d, which) -> openSystemSettings());
+                    .setPositiveButton("Налаштування Home", (d, which) -> openSystemSettings());
         }
         showPrompt(dialog);
     }

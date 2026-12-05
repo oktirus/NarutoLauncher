@@ -38,3 +38,14 @@ Memory/codex-launcher-history.md
 # Original device data remains local; publish reviewed code/docs and runtime art.
 prototype/prefs_team7.xml
 
+
+# Legacy web prototype, historical preview and dev archives (kept locally, not published)
+/assets/
+/native/
+/research/
+/reviews/
+/design/
+/History/
+/tools/*
+!/tools/audit_public_tree.py
+!/tools/publish_release.py

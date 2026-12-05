@@ -1,4 +1,4 @@
-"""Reject private paths, oversized Git blobs and recognizable credentials without printing values."""
+"""Reject private paths, oversized Git blobs, credentials and personal data without printing values."""
 from pathlib import Path, PurePosixPath
 import argparse
 import re
@@ -10,6 +10,12 @@ PRIVATE_SUFFIXES = {'.dpapi', '.key', '.pem', '.jks', '.keystore', '.p12', '.pfx
 BINARY_SUFFIXES = {'.png', '.jpg', '.jpeg', '.webp', '.ttf', '.woff2', '.wav', '.m4a', '.mp4', '.jar'}
 SECRETS = [re.compile(rb'gh[pousr]_[A-Za-z0-9_]{20,}'), re.compile(rb'github_pat_[A-Za-z0-9_]{30,}'),
            re.compile(rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----')]
+# Personal data: LAN addresses (the documented example 192.168.1.50 is allowed), Windows user
+# profile paths and e-mail addresses other than no-reply/example ones.
+PERSONAL = [re.compile(rb'\b(?:192\.168\.(?!1\.50\b)\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b'),
+            re.compile(rb'(?i)(?:\b[a-z]:|/[a-z])[\\/]+users[\\/]+(?!public\b|default\b|<|%|\$)[a-z0-9._-]+'),
+            re.compile(rb'(?i)(?<![\w./%+-])(?!noreply@)[a-z0-9._%+-]+@(?!(?:users\.)?noreply\.|example\.)[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b')]
+ALLOWED_EMAIL_SUFFIX = ('noreply.github.com', 'noreply@anthropic.com', 'noreply@github.com')
 
 
 def git(*args, data=None):
@@ -58,11 +64,28 @@ def audit(pairs):
             data = git('cat-file', 'blob', oid)
             if any(pattern.search(data) for pattern in SECRETS):
                 failures.add((path, 'credential pattern'))
+            if any(pattern.search(data) for pattern in PERSONAL):
+                failures.add((path, 'personal data pattern'))
     if failures:
         for path, rule in sorted(failures):
             print(f'BLOCK: {path} ({rule})')
         raise SystemExit(1)
-    print(f'PASS: {len(pairs)} path/blob pairs; {len(objects)} unique blobs; no private paths or recognized credentials')
+    print(f'PASS: {len(pairs)} path/blob pairs; {len(objects)} unique blobs; no private paths, credentials or personal data')
+
+
+def personal_email(address):
+    address = address.strip().lower()
+    return bool(address) and not address.endswith(ALLOWED_EMAIL_SUFFIX)
+
+
+def audit_identities(revisions):
+    leaks = {rev[:7] for rev in revisions
+             for address in git('show', '-s', '--format=%ae%n%ce', rev).decode('utf-8').splitlines()
+             if personal_email(address)}
+    if leaks:
+        print(f'BLOCK: {len(leaks)} commit(s) with a personal author/committer e-mail; use the GitHub no-reply address')
+        raise SystemExit(1)
+    print(f'PASS: {len(revisions)} commit(s) use no-reply identities')
 
 
 def main():
@@ -76,7 +99,11 @@ def main():
         assert not forbidden('native-parity/app/src/main/java/MainActivity.java')
         assert not forbidden('.release-certificate.sha256')
         assert any(p.search(('ghp_' + 'A' * 40).encode()) for p in SECRETS)
-        print('PASS: guard rejects reintroduced private paths and token fixtures')
+        lan, user_path, mail = '192.168.' + '7.21', 'C:' + r'\Users\someone\x', 'someone' + '@mail.example.org'
+        assert all(any(p.search(v.encode()) for p in PERSONAL) for v in [lan, user_path, '/c/' + 'Users/someone', mail.replace('example.', 'host.')])
+        assert not any(p.search(v.encode()) for p in PERSONAL for v in ['192.168.1.50:5555', r'USER_HOME\.codex', '%USERPROFILE%', '1+x@users.noreply.github.com', 'https://user@github.com/a/b', 'android.intent.action.MAIN'])
+        assert personal_email('someone' + '@gmail.com') and not personal_email('17222585+oktirus@users.noreply.github.com')
+        print('PASS: guard rejects reintroduced private paths, token and personal-data fixtures')
         return
     pairs = set()
     if args.cached:
@@ -84,12 +111,15 @@ def main():
             if entry:
                 head, path = entry.split(b'\t', 1)
                 pairs.add((head.split()[1].decode('ascii'), path.decode('utf-8')))
+    revisions = git('rev-list', 'HEAD').decode('ascii').splitlines() if args.history else ['HEAD']
     if args.history:
-        for revision in git('rev-list', 'HEAD').decode('ascii').splitlines():
+        for revision in revisions:
             pairs.update(tree(revision))
     if not args.cached and not args.history:
         pairs.update(tree('HEAD'))
     audit(sorted(pairs))
+    if not args.cached:
+        audit_identities(revisions)
 
 
 if __name__ == '__main__':

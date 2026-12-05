@@ -91,7 +91,7 @@ public class TechniquesPanel extends FrameLayout {
 
         // Footer note
         TextView footerNote = new TextView(context);
-        footerNote.setText("↑↓←→ — порівняти; OK — застосувати. Вибір зберігається. За зменшення анімацій ефекти стають нерухомими. Хірайшин — техніка Мінато, Четвертого хокаге. Расенсюрикен — додатковий варіант зі стихією вітру.");
+        footerNote.setText("↑↓←→ — порівняти; OK — застосувати. Вибір зберігається. Коли «Живий світ» вимкнено, ефекти стають нерухомими. Хірайшин — техніка Мінато, Четвертого Хокаге. Расенсюрикен — додатковий варіант зі стихією вітру.");
         footerNote.setTextColor(Color.parseColor("#8aa2ad"));
         footerNote.setTextSize(11);
         footerNote.setTypeface(KonohaTheme.getNunito(context));

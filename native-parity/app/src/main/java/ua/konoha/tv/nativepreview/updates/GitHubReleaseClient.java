@@ -140,7 +140,7 @@ public final class GitHubReleaseClient {
             if (code != 200) {
                 connection.disconnect(); activeConnection = null;
                 if (code == 404) throw new IOException("Оновлення ще не опубліковано.");
-                if (code == 403 || code == 429) throw new IOException("GitHub тимчасово обмежив перевірки. Спробуйте пізніше.");
+                if (code == 403 || code == 429) throw new IOException("GitHub тимчасово обмежив перевірки. Спробуй пізніше.");
                 throw new IOException("Не вдалося отримати оновлення (HTTP " + code + ").");
             }
             return connection;

@@ -309,7 +309,7 @@ public class HomeScreenSetupTest {
         setup.onResume();
         AlertDialog failure = ShadowAlertDialog.getLatestAlertDialog();
         assertEquals("Домашній екран ще не змінено", Shadows.shadowOf(failure).getTitle());
-        assertEquals("Налаштування HOME", failure.getButton(AlertDialog.BUTTON_NEUTRAL).getText().toString());
+        assertEquals("Налаштування Home", failure.getButton(AlertDialog.BUTTON_NEUTRAL).getText().toString());
         clickPositive(failure);
         AlertDialog instructions = ShadowAlertDialog.getLatestAlertDialog();
         assertEquals(activity.getString(R.string.home_redirect_title), Shadows.shadowOf(instructions).getTitle());
