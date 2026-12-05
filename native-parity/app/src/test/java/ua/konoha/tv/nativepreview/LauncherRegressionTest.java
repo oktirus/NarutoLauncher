@@ -554,6 +554,29 @@ public class LauncherRegressionTest {
         } finally { audio.release(); }
     }
 
+    @Test public void audioMenuDownChainReachesEveryRowInOrder() throws Exception {
+        MainActivity activity = start();
+        PreferencesManager prefs = field(activity, "prefs");
+        RecordingAudio audio = new RecordingAudio(activity, prefs);
+        try {
+            SettingsPanel panel = new SettingsPanel(activity, prefs, audio);
+            openAudioSettings(panel);
+            LinearLayout rows = field(panel, "content");
+            View previous = null;
+            for (int i = 0; i < rows.getChildCount(); i++) {
+                View row = rows.getChildAt(i);
+                View target = row.getTag() instanceof View ? (View) row.getTag() : row;
+                if (!target.isFocusable()) continue;
+                if (previous != null) {
+                    assertSame("D-pad down from row " + (i - 1) + " must reach the next row",
+                            target, panel.findViewById(previous.getNextFocusDownId()));
+                }
+                previous = target;
+            }
+            assertEquals(View.NO_ID, previous.getNextFocusDownId());
+        } finally { audio.release(); }
+    }
+
     private static void openAudioSettings(SettingsPanel panel) {
         assertTrue(((View) findText(panel, "Звук і музика").getParent()).performClick());
     }

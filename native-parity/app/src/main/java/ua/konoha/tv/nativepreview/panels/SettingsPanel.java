@@ -152,7 +152,7 @@ public class SettingsPanel extends FrameLayout {
             if (fxVolumeText != null) fxVolumeText.setText(val + "%");
         });
         fxVolumeText = fxVolRow.findViewById(android.R.id.text2);
-        fxVolumeBar = fxVolRow.findViewById(android.R.id.progress);
+        fxVolumeBar = (KonohaSeekBar) fxVolRow.getTag();
         audio.addView(fxVolRow);
 
         musicSwitch = new KonohaSwitch(context);
@@ -183,7 +183,7 @@ public class SettingsPanel extends FrameLayout {
             audioController.updateMusic();
         });
         musicVolumeText = musicVolRow.findViewById(android.R.id.text2);
-        musicVolumeBar = musicVolRow.findViewById(android.R.id.progress);
+        musicVolumeBar = (KonohaSeekBar) musicVolRow.getTag();
         audio.addView(musicVolRow);
 
         audio.addView(createActionButton("Прослухати звук виділення", v -> {
@@ -404,7 +404,6 @@ public class SettingsPanel extends FrameLayout {
         volumeControl.setGravity(Gravity.CENTER_VERTICAL);
 
         KonohaSeekBar sb = new KonohaSeekBar(getContext());
-        sb.setId(android.R.id.progress);
         sb.setMax(100);
         sb.setProgress(initial);
         sb.setOnProgressChangeListener(changeListener);
