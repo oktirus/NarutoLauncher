@@ -31,7 +31,7 @@ import java.util.concurrent.ExecutorService;
 import static org.junit.Assert.*;
 import static ua.konoha.tv.nativepreview.NativeLifecycleTest.*;
 
-/** TV's 1366x768 display uses about 963x541 logical pixels. */
+/** A 1366x768 TV display uses about 963x541 logical pixels. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28, qualifiers = "w963dp-h541dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

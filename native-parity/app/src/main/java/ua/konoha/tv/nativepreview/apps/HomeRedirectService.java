@@ -82,7 +82,7 @@ public final class HomeRedirectService extends AccessibilityService {
 
     private void openKonoha() {
         String selectedHome = HomeScreenSetup.resolvedHomePackage(this);
-        // TV can show the stock Home even after Android resolves HOME to Konoha.
+        // Some firmware can show the stock Home even after Android resolves HOME to Konoha.
         if (!GOOGLE_TV.equals(selectedHome) && !getPackageName().equals(selectedHome)) return;
         lastRedirectAt = SystemClock.uptimeMillis();
         try {
