@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/oktirus/NarutoLauncher/releases/download/v1.1.6/KonohaNative-1.1.6.apk"><strong>Завантажити APK 1.1.6</strong></a>
+  <a href="https://github.com/oktirus/NarutoLauncher/releases/download/v1.1.7/KonohaNative-1.1.7.apk"><strong>Завантажити APK 1.1.7</strong></a>
   · <a href="https://github.com/oktirus/NarutoLauncher/releases/latest">Останній реліз</a>
   · <a href="#встановлення">Встановлення</a>
   · <a href="#крок-2-кнопка-home">Кнопка Home</a>
@@ -55,7 +55,7 @@ https://github.com/user-attachments/assets/30e8571c-037a-4ab1-beed-c613dc52b6a9
 
 1. Відкрий браузер на телевізорі. Якщо його немає, встанови з **Google Play** браузер для ТБ, який уміє завантажувати файли, наприклад **TV Bro**.
 2. Введи адресу `github.com/oktirus/NarutoLauncher/releases/latest` і відкрий сторінку.
-3. У розділі **Assets** обери файл `KonohaNative-….apk`, наприклад `KonohaNative-1.1.6.apk`, і дочекайся завершення завантаження.
+3. У розділі **Assets** обери файл `KonohaNative-….apk`, наприклад `KonohaNative-1.1.7.apk`, і дочекайся завершення завантаження.
 4. Відкрий завантажений файл у списку завантажень браузера. Android попросить дозволити встановлення з браузера: натисни **Налаштування**, увімкни дозвіл, повернися назад і за потреби відкрий файл ще раз.
 5. Натисни **Встановити → Відкрити**. У списку застосунків лаунчер має назву **Naruto · Коноха · Native**.
 
@@ -156,10 +156,10 @@ $tv = "192.168.1.50:5555"
 ```powershell
 .\adb connect 192.168.1.50:5555
 .\adb devices -l
-.\adb -s 192.168.1.50:5555 install -r ".\KonohaNative-1.1.6.apk"
+.\adb -s 192.168.1.50:5555 install -r ".\KonohaNative-1.1.7.apk"
 ```
 
-Заміни `192.168.1.50` на IP свого телевізора в усіх командах, а `1.1.6` — на версію завантаженого файлу. Параметр `-r` оновлює сумісну версію з тим самим підписом і зберігає її дані. Ті самі кроки англійською описує [Quick start CleanYourTV](https://github.com/Gathin23/cleanyourtv#quick-start), а проблеми з підключенням розібрано в [Troubleshooting → Connecting](https://github.com/Gathin23/cleanyourtv/blob/main/docs/TROUBLESHOOTING.md#connecting). Детальніше — у [документації ADB](https://developer.android.com/tools/adb).
+Заміни `192.168.1.50` на IP свого телевізора в усіх командах, а `1.1.7` — на версію завантаженого файлу. Параметр `-r` оновлює сумісну версію з тим самим підписом і зберігає її дані. Ті самі кроки англійською описує [Quick start CleanYourTV](https://github.com/Gathin23/cleanyourtv#quick-start), а проблеми з підключенням розібрано в [Troubleshooting → Connecting](https://github.com/Gathin23/cleanyourtv/blob/main/docs/TROUBLESHOOTING.md#connecting). Детальніше — у [документації ADB](https://developer.android.com/tools/adb).
 
 Далі виконай [кроки 2–4 зі способу 1](#крок-2-кнопка-home). Після встановлення вимкни налагодження, якщо воно більше не потрібне.
 

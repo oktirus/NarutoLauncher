@@ -10,8 +10,8 @@ android {
         applicationId 'ua.konoha.tv.nativeparity'
         minSdk 26
         targetSdk 34
-        versionCode 8
-        versionName '1.1.6'
+        versionCode 9
+        versionName '1.1.7'
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
 
